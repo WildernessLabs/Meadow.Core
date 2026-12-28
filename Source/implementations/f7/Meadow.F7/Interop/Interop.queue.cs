@@ -48,15 +48,19 @@ namespace Meadow.Core
             [LibraryImport(LIBRARY_NAME, SetLastError = true)]
             public static partial int mq_setattr(IntPtr mqdes, ref QueueAttributes newattr, ref QueueAttributes oldattr);
 
+            /// <summary>
+            /// Flags for the mq_open method, these must match the O_* values in
+            /// nuttx/include/fcntl.h (see DriverFlags).
+            /// </summary>
             [Flags]
             public enum QueueOpenFlag
             {
-                ReadOnly = 1 << 0,
-                WriteOnly = 1 << 1,
-                ReadWrite = ReadOnly | WriteOnly,
-                Create = 1 << 2,
-                Exclusive = 1 << 3,
-                NonBlocking = 1 << 6
+                ReadOnly = DriverFlags.ReadOnly,
+                WriteOnly = DriverFlags.WriteOnly,
+                ReadWrite = DriverFlags.ReadWrite,
+                Create = DriverFlags.Create,
+                Exclusive = DriverFlags.Exclusive,
+                NonBlocking = DriverFlags.NonBlocking
             }
 
             public struct QueueAttributes
