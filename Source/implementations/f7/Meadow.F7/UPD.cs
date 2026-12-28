@@ -2,6 +2,7 @@
 using Meadow.Hardware;
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using static Meadow.Core.Interop;
 using static Meadow.Core.Interop.Nuttx;
 using static Meadow.Logging.Logger;
@@ -114,9 +115,7 @@ internal static class UPD
 
     public static Nuttx.ErrorCode GetLastError()
     {
-        int errno = 0;
-        Nuttx.ioctl(DriverHandle, Nuttx.UpdIoctlFn.GetLastError, ref errno);
-        return (Nuttx.ErrorCode)errno;
+        return (Nuttx.ErrorCode)Marshal.GetLastPInvokeError();
     }
 
     public static void UpdateRegister(uint address, uint clearBits, uint setBits)
@@ -128,9 +127,10 @@ internal static class UPD
     {
         if (result != 0)
         {
-            var err = System.Runtime.InteropServices.Marshal.GetLastPInvokeError();
+            var err = GetLastError();
             Resolver.Log.Debug($"ioctl {request} returned {result}. Last error: {err}", MessageGroup.Core);
-            return err == 0 ? result : err;
+            Marshal.SetLastPInvokeError((int)err);
+            return err == 0 ? result : (int)err;
         }
 
         return 0;
