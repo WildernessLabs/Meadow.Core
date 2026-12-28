@@ -46,5 +46,6 @@
         <PackageReference Include="NetEscapades.Configuration.Yaml" />
         <PackageReference Include="sqlite-net-static" />
         <PackageReference Include="System.IO.Hashing" />
+        <PackageReference Include="YamlDotNet" />
     </ItemGroup>
 </Project>
