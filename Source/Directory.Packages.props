@@ -2,5 +2,7 @@
   <Import Project="../../Meadow.Contracts/Source/Directory.Packages.props" />
   <ItemGroup>
     <PackageVersion Include="MQTTnet" Version="5.1.0.1559" />
+    <!-- NetEscapades.Configuration.Yaml 3.1.0 (latest) pulls in YamlDotNet 13.0.1, which has a known vulnerability (GHSA-r5w3-c3gf-w53h) -->
+    <PackageVersion Include="YamlDotNet" Version="18.1.2" />
   </ItemGroup>
 </Project>
