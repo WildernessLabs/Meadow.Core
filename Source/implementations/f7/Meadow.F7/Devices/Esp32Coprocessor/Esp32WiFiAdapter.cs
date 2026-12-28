@@ -4,6 +4,7 @@ using Meadow.Hardware;
 using System;
 using System.Buffers;
 using System.Collections.Generic;
+using System.Net;
 using System.Net.NetworkInformation;
 using System.Threading;
 using System.Threading.Tasks;
@@ -259,7 +260,7 @@ internal class Esp32WiFiAdapter : NetworkAdapterBase, IWiFiNetworkAdapter
                     _authenticationType = (NetworkAuthenticationType)connectEventData.AuthenticationMode;
                 }
 
-                CurrentState = NetworkState.Connected;
+                _ = SetConnectedWhenAddressed();
 
                 break;
             case WiFiFunction.ConnectionRetryCountExceeded:
@@ -484,7 +485,7 @@ internal class Esp32WiFiAdapter : NetworkAdapterBase, IWiFiNetworkAdapter
                         // re-raising NetworkConnectedEvent. The adapter is already
                         // associated, so reflect Connected directly instead of waiting
                         // in WaitForConnectionToComplete for an event that won't come.
-                        CurrentState = NetworkState.Connected;
+                        _ = SetConnectedWhenAddressed();
                         break;
                 }
 
@@ -534,21 +535,25 @@ internal class Esp32WiFiAdapter : NetworkAdapterBase, IWiFiNetworkAdapter
                 throw new TimeoutException();
             }
         }
+    }
 
-        if (CurrentState == NetworkState.Connected)
+    private async Task SetConnectedWhenAddressed()
+    {
+        var wait = new CancellationTokenSource();
+        Interlocked.Exchange(ref _addressWait, wait)?.Cancel();
+
+        Refresh();
+
+        while (IpAddress.Equals(IPAddress.None) || IpAddress.Equals(IPAddress.Any))
         {
-            // testing has revealed that just because we're connected, it doesn't mean we've propagated the IP to the network infrastructure
-            while (IpAddress.Equals(System.Net.IPAddress.Any))
-            {
-                await Task.Delay(500);
-                this.Refresh();
-                t += 500;
-                if ((timeout.TotalMilliseconds > 0) && (t > timeout.TotalMilliseconds))
-                {
-                    throw new TimeoutException();
-                }
-            }
+            await Task.Delay(500);
+
+            if (wait.IsCancellationRequested) return;
+
+            Refresh();
         }
+
+        CurrentState = NetworkState.Connected;
     }
 
     /// <summary>
@@ -770,12 +775,14 @@ internal class Esp32WiFiAdapter : NetworkAdapterBase, IWiFiNetworkAdapter
     private NetworkState _state;
     private NetworkAuthenticationType _authenticationType;
     private StatusCodes _lastStatus;
+    private CancellationTokenSource? _addressWait;
 
     private NetworkState CurrentState
     {
         get => _state;
         set
         {
+            if (value != NetworkState.Connected) _addressWait?.Cancel();
             if (value == _state) return;
             _state = value;
 
