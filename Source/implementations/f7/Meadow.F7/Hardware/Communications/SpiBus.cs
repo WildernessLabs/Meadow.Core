@@ -156,7 +156,7 @@ namespace Meadow.Hardware
                     var result = UPD.Ioctl(Nuttx.UpdIoctlFn.SPIData, ref command);
                     if (result != 0)
                     {
-                        DecipherSPIError(UPD.GetLastError());
+                        DecipherSPIError((Nuttx.ErrorCode)result);
                     }
 
                     if (chipSelect != null)
@@ -206,7 +206,7 @@ namespace Meadow.Hardware
                     var result = UPD.Ioctl(Nuttx.UpdIoctlFn.SPIData, ref command);
                     if (result != 0)
                     {
-                        DecipherSPIError(UPD.GetLastError());
+                        DecipherSPIError((Nuttx.ErrorCode)result);
                     }
 
                     if (chipSelect != null)
@@ -263,7 +263,7 @@ namespace Meadow.Hardware
                     var result = UPD.Ioctl(Nuttx.UpdIoctlFn.SPIData, ref command);
                     if (result != 0)
                     {
-                        DecipherSPIError(UPD.GetLastError());
+                        DecipherSPIError((Nuttx.ErrorCode)result);
                     }
 
                     if (chipSelect != null)
@@ -364,7 +364,7 @@ namespace Meadow.Hardware
             var result = UPD.Ioctl(Nuttx.UpdIoctlFn.SPIMode, ref command);
             if (result != 0)
             {
-                DecipherSPIError(UPD.GetLastError());
+                DecipherSPIError((Nuttx.ErrorCode)result);
             }
         }
 
@@ -382,7 +382,7 @@ namespace Meadow.Hardware
             var result = UPD.Ioctl(Nuttx.UpdIoctlFn.SPISpeed, ref command);
             if (result != 0)
             {
-                DecipherSPIError(UPD.GetLastError());
+                DecipherSPIError((Nuttx.ErrorCode)result);
             }
 
             return speed;

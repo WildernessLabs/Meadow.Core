@@ -128,9 +128,9 @@ internal static class UPD
     {
         if (result != 0)
         {
-            var err = GetLastError();
+            var err = System.Runtime.InteropServices.Marshal.GetLastPInvokeError();
             Resolver.Log.Debug($"ioctl {request} returned {result}. Last error: {err}", MessageGroup.Core);
-            return (int)err;
+            return err == 0 ? result : err;
         }
 
         return 0;

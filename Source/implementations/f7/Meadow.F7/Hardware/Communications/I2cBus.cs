@@ -106,7 +106,7 @@ namespace Meadow.Hardware
                     var result = UPD.Ioctl(Nuttx.UpdIoctlFn.I2CData, ref command);
                     if (result != 0)
                     {
-                        DecipherI2cError(UPD.GetLastError());
+                        DecipherI2cError((Nuttx.ErrorCode)result);
                     }
                 }
             }
@@ -146,7 +146,7 @@ namespace Meadow.Hardware
                     var result = UPD.Ioctl(Nuttx.UpdIoctlFn.I2CData, ref command);
                     if (result != 0)
                     {
-                        DecipherI2cError(UPD.GetLastError());
+                        DecipherI2cError((Nuttx.ErrorCode)result);
                     }
                 }
             }
@@ -186,7 +186,7 @@ namespace Meadow.Hardware
 
                     if (result != 0)
                     {
-                        DecipherI2cError(UPD.GetLastError());
+                        DecipherI2cError((Nuttx.ErrorCode)result);
                     }
                 }
             }
