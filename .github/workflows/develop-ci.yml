@@ -49,13 +49,6 @@ jobs:
         path: Meadow.Foundation
         ref: develop        
         
-    - name: Checkout MQTTnet fork
-      uses: actions/checkout@v4
-      with:
-        repository: WildernessLabs/MQTTnet
-        path: MQTTnet
-        ref: develop
-        
     - name: Checkout talusdb
       uses: actions/checkout@v4
       with:
